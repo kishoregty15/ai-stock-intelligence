@@ -1,81 +1,160 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>AI Stock Intelligence V1</title>
-<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1220"><title>AI Stock Intelligence V2</title>
 <style>
-:root{--bg:#0b1220;--panel:#141f31;--muted:#9aa9bd;--text:#edf3fb;--line:#29374c;--green:#25c58a;--red:#ff647c;--amber:#f3bd59}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px 18px 16px;background:#101827;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-h1{font-size:21px;margin:0 0 5px}small,.muted{color:var(--muted)}main{max-width:760px;margin:auto;padding:15px}
-nav{display:flex;gap:8px;overflow:auto;margin:0 0 14px}nav button{white-space:nowrap}
-button,.btn{background:#23334b;color:var(--text);border:1px solid #3a4c65;border-radius:11px;padding:11px 14px;font-weight:650;cursor:pointer}
-button.primary{background:#176e57;border-color:#218e70}button.active{outline:2px solid var(--green)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.metric{background:#0f1928;border-radius:12px;padding:12px}.metric b{font-size:20px;display:block;margin-top:4px}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #394a61;background:#0d1725;color:var(--text);font:inherit}
-h2{font-size:17px;margin:0 0 10px}.pill{border-radius:99px;padding:5px 10px;font-size:12px;font-weight:750;background:#26354b}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
-.hidden{display:none}.signal{font-size:23px;font-weight:800;margin:8px 0}.bar{height:9px;background:#26354b;border-radius:9px;overflow:hidden}.bar span{height:100%;display:block;background:var(--green)}
-footer{padding:18px;color:var(--muted);font-size:12px;line-height:1.5}.hint{font-size:12px;color:var(--muted);line-height:1.5}
-@media(min-width:600px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style></head>
-<body>
-<header><div class="row"><div><h1>AI Stock Intelligence</h1><small>Version 1.0 · Groww workflow · Android-first</small></div><span class="pill">DEMO</span></div></header>
+:root{--bg:#09111f;--panel:#121e30;--panel2:#0e1929;--line:#26364d;--txt:#edf4ff;--muted:#9aabc2;--green:#28c78d;--red:#ff657d;--amber:#f2bd59;--blue:#75b7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101b2c;border-bottom:1px solid var(--line);padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:19px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px;color:#dce9fb}
+small,.muted,.hint{color:var(--muted)}small{font-size:12px}.tag{border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800}
+main{max-width:1050px;margin:auto;padding:13px}nav{display:flex;gap:7px;overflow:auto;margin-bottom:13px}button,.btn{border:1px solid #3a4c66;background:#20314a;color:var(--txt);padding:10px 13px;border-radius:10px;font-weight:650;cursor:pointer;white-space:nowrap}button.active{outline:2px solid var(--green)}button.primary{background:#176e57;border-color:#258b70}button.danger{background:#63283a;border-color:#8e3a50}button:disabled{opacity:.45;cursor:not-allowed}
+.page{display:none}.page.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);padding:12px;border-radius:11px;min-width:0}.metric b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#0a1524;color:var(--txt);border:1px solid #354a65;border-radius:9px;padding:11px;font:inherit}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.tablewrap{overflow:auto}
+.notice{border-left:3px solid var(--amber);padding:9px 11px;background:#292416;border-radius:7px;color:#f5d99e;font-size:12px;line-height:1.5}
+.good{border-left-color:var(--green);background:#102a26;color:#b6f0d9}.scorebar{height:9px;border-radius:10px;background:#26364d;overflow:hidden}.scorebar span{height:100%;display:block;background:var(--blue)}
+.signal{font-size:24px;font-weight:850;margin:7px 0}.mutedline{color:var(--muted);font-size:12px;line-height:1.55}
+footer{max-width:1050px;margin:auto;padding:10px 15px 25px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(min-width:680px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><div><h1>AI Stock Intelligence <span class="blue">V2</span></h1><small>India · Paper trading · Android-first</small></div><span class="tag amber">PAPER MODE ONLY</span></header>
 <main>
-<nav><button class="active" onclick="tab('dash',this)">Dashboard</button><button onclick="tab('scan',this)">Signal scanner</button><button onclick="tab('alerts',this)">Alerts setup</button><button onclick="tab('guide',this)">Setup guide</button></nav>
-<section id="dash">
-<div class="card"><div class="row"><h2>Market watch</h2><span class="pill amber">Manual/demo data</span></div>
-<div class="grid"><div class="metric"><small>NIFTY 50</small><b>—</b><small>Connect data in next phase</small></div><div class="metric"><small>BANK NIFTY</small><b>—</b><small>Connect data in next phase</small></div><div class="metric"><small>Watchlist</small><b>0</b><small>Stocks tracked</small></div><div class="metric"><small>Capital</small><b>₹20,000</b><small>Risk-controlled mode</small></div></div></div>
-<div class="card"><h2>Today's discipline</h2><div class="grid"><div class="metric"><small>Risk per trade</small><b>₹100–₹200</b></div><div class="metric"><small>Daily loss cap</small><b>₹400</b></div></div><p class="hint">These are conservative planning limits, not a guarantee. Skip any trade whose realistic stop-loss risk exceeds your limit.</p></div>
-<div class="card"><h2>System status</h2><p><span class="pill amber">No live market feed</span></p><p class="hint">This first prototype calculates a transparent indicator score from values you enter. It does not display invented live prices or place orders.</p></div>
-</section>
-<section id="scan" class="hidden">
-<div class="card"><h2>Manual signal scanner</h2><p class="hint">Enter values from a trusted chart/data source. Use completed candles, not guesses.</p>
-<label>Instrument</label><select id="instrument"><option>NIFTY 50</option><option>BANK NIFTY</option><option>Stock (cash)</option></select>
-<label>Last traded price (₹)</label><input id="price" type="number" placeholder="e.g. 24500">
-<label>EMA 9</label><input id="ema9" type="number" placeholder="EMA 9">
-<label>EMA 21</label><input id="ema21" type="number" placeholder="EMA 21">
-<label>VWAP</label><input id="vwap" type="number" placeholder="VWAP">
-<label>RSI (0–100)</label><input id="rsi" type="number" min="0" max="100" placeholder="e.g. 58">
-<label>MACD condition</label><select id="macd"><option value="1">Bullish crossover / above signal</option><option value="0">Neutral / unclear</option><option value="-1">Bearish crossover / below signal</option></select>
-<label>Volume vs 20-period average</label><select id="volume"><option value="1">Above average</option><option value="0">Average / unclear</option><option value="-1">Below average</option></select>
-<label>Options OI confirmation (for indices only)</label><select id="oi"><option value="1">Supports bullish direction</option><option value="0">Mixed / unavailable</option><option value="-1">Supports bearish direction</option></select>
-<button class="primary" style="width:100%;margin-top:14px" onclick="analyse()">Analyse setup</button>
-<div id="result" class="card hidden" style="margin-top:15px"><small>AI RULE-BASED RESULT</small><div id="signal" class="signal">—</div><div class="row"><span>Directional score</span><b id="score">0/80</b></div><div class="bar"><span id="bar" style="width:0%"></span></div><p id="reason" class="hint"></p><p class="hint" id="risk"></p></div>
+<nav>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="scanner">Signal scanner</button><button data-tab="paper">Paper trade</button><button data-tab="journal">Trade journal</button><button data-tab="settings">Settings & guide</button>
+</nav>
+<section id="dashboard" class="page active">
+<div class="card"><div class="row"><h2>Market watch</h2><span class="tag amber" id="feedBadge">MANUAL DATA</span></div>
+<div class="grid">
+<div class="metric"><small>NIFTY 50</small><b id="niftyPrice">—</b><small id="niftyStamp">No market data entered</small></div>
+<div class="metric"><small>BANK NIFTY</small><b id="bankPrice">—</b><small id="bankStamp">No market data entered</small></div>
+<div class="metric"><small>Open paper trades</small><b id="openCount">0</b><small>Virtual positions</small></div>
+<div class="metric"><small>Paper balance</small><b id="balance">₹100,000</b><small>Starting capital configurable</small></div>
+</div></div>
+<div class="grid">
+<div class="metric"><small>Closed trades</small><b id="closedCount">0</b></div><div class="metric"><small>Win rate</small><b id="winRate">—</b></div><div class="metric"><small>Realized P&amp;L</small><b id="realized">₹0.00</b></div><div class="metric"><small>Today's P&amp;L</small><b id="todayPnl">₹0.00</b></div>
 </div>
+<div class="card"><h2>System health</h2><p class="notice">No live exchange feed or broker connection is configured. Prices and indicators must be entered manually or imported from your own trusted CSV data. The app never invents live prices.</p><p class="mutedline">Signal output is a transparent rule-based educational score, not an AI prediction or guaranteed trading recommendation.</p></div>
+<div class="card"><h2>Quick start</h2><ol class="mutedline"><li>Open Signal scanner and select NIFTY 50 or BANK NIFTY.</li><li>Enter values from a completed candle/chart and analyse.</li><li>If you choose to test a setup, create a virtual trade with entry, stop-loss and target.</li><li>Close the virtual trade manually at your chosen exit price. Review results in Trade journal.</li></ol><button class="primary" onclick="showTab('scanner')">Open scanner</button></div>
 </section>
-<section id="alerts" class="hidden">
-<div class="card"><h2>Android notifications</h2><p class="hint">Browser notifications work when this app is hosted over HTTPS and permission is granted. Android may restrict background delivery; do not rely on them as the only alert channel.</p><button class="primary" onclick="notifyPermission()">Enable notifications</button><p id="notifyStatus" class="hint"></p></div>
-<div class="card"><h2>Telegram alerts</h2><p class="hint">A Telegram bot needs a small secure backend. Never paste your bot token into this app or share it with anyone.</p><ol class="hint"><li>In Telegram, open <b>@BotFather</b>, send <code>/newbot</code> and follow its steps.</li><li>Save the bot token privately.</li><li>Open your new bot and press Start. Send it a test message.</li><li>In the next version, connect the token on a private backend and send alerts through Telegram's Bot API.</li></ol><span class="pill amber">Telegram backend not connected in this demo</span></div>
+<section id="scanner" class="page">
+<div class="card"><h2>Technical signal scanner</h2><p class="mutedline">Enter the latest completed-candle values from a trusted chart. All fields are required except OI. Use the same timeframe for all indicators.</p>
+<div class="formgrid">
+<div><label>Instrument</label><select id="instrument"><option>NIFTY 50</option><option>BANK NIFTY</option></select></div>
+<div><label>Timeframe</label><select id="timeframe"><option>5 minute</option><option>15 minute</option><option>30 minute</option><option>1 hour</option><option>Daily</option></select></div>
+<div><label>Data time (local)</label><input id="dataTime" type="datetime-local"></div>
+<div><label>Last traded price (₹)</label><input id="price" type="number" step="0.05" placeholder="e.g. 24500"></div>
+<div><label>EMA 9</label><input id="ema9" type="number" step="0.01"></div>
+<div><label>EMA 21</label><input id="ema21" type="number" step="0.01"></div>
+<div><label>VWAP</label><input id="vwap" type="number" step="0.01"></div>
+<div><label>RSI (0–100)</label><input id="rsi" type="number" min="0" max="100" step="0.1"></div>
+<div><label>MACD direction</label><select id="macd"><option value="1">Bullish (MACD above signal)</option><option value="0">Neutral / unclear</option><option value="-1">Bearish (MACD below signal)</option></select></div>
+<div><label>Volume vs 20-period average</label><select id="volume"><option value="1">Above average</option><option value="0">Average / unclear</option><option value="-1">Below average</option></select></div>
+<div><label>Options OI confirmation</label><select id="oi"><option value="0">Unavailable / mixed</option><option value="1">Bullish confirmation</option><option value="-1">Bearish confirmation</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="analyseBtn">Analyse setup</button><button id="clearScanner">Clear</button></div>
+<div id="scanResult" class="card" style="display:none;margin-top:14px">
+<small>RULE-BASED SCANNER RESULT</small><div id="signalText" class="signal">—</div><div class="row"><span>Directional score</span><b id="scoreText">0</b></div><div class="scorebar"><span id="scoreBar" style="width:0%"></span></div>
+<p id="reasonText" class="mutedline"></p><p id="riskText" class="mutedline"></p><div class="actions"><button class="primary" id="toPaper">Use values in paper trade</button></div>
+</div></div>
 </section>
-<section id="guide" class="hidden">
-<div class="card"><h2>Install on Android</h2><ol class="hint"><li>Upload the supplied files to a trusted HTTPS static host (for example, your own GitHub Pages project or another static host).</li><li>Open the hosted website in Chrome on Android.</li><li>Tap Chrome menu ⋮ → <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Open it from your home screen.</li></ol></div>
-<div class="card"><h2>Groww connection – next phase</h2><p class="hint">Use only Groww's official API documentation and approved access. API availability, subscriptions, rate limits and market-data permissions must be verified in your Groww account. API credentials belong on a secure backend, never in browser code.</p><p><a style="color:#8fc8ff" href="https://groww.in/trade-api" target="_blank" rel="noopener">Groww Trade API documentation ↗</a></p></div>
-<div class="card"><h2>Version 1.0 limitations</h2><ul class="hint"><li>No live prices, FII/DII feed, news feed or historical backtest yet.</li><li>Signals are rule-based demonstrations, not personalized investment advice.</li><li>No broker login, order placement or automatic execution.</li><li>Do not trade from a demo signal.</li></ul></div>
+<section id="paper" class="page">
+<div class="card"><h2>Create virtual trade</h2><p class="mutedline">No broker orders are sent. Quantity is calculated from your risk budget and stop distance. Index spot values are for simulation only; this is not an options premium calculator.</p>
+<div class="formgrid">
+<div><label>Instrument</label><select id="tradeInstrument"><option>NIFTY 50</option><option>BANK NIFTY</option></select></div>
+<div><label>Direction</label><select id="direction"><option value="LONG">LONG / BUY</option><option value="SHORT">SHORT / SELL</option></select></div>
+<div><label>Entry price</label><input id="entry" type="number" step="0.05"></div>
+<div><label>Stop-loss price</label><input id="stop" type="number" step="0.05"></div>
+<div><label>Target price</label><input id="target" type="number" step="0.05"></div>
+<div><label>Risk budget per trade (₹)</label><input id="riskBudget" type="number" min="1" value="200"></div>
+<div><label>Point value / multiplier</label><input id="multiplier" type="number" min="0.01" step="0.01" value="1"></div>
+<div><label>Setup note</label><input id="tradeNote" placeholder="e.g. EMA + VWAP trend"></div>
+</div>
+<div class="metric" style="margin-top:12px"><small>Estimated position size</small><b id="qtyPreview">Enter entry and stop-loss</b><small id="riskPreview">Risk sizing estimate, excluding charges and slippage</small></div>
+<div class="actions"><button class="primary" id="openTrade">Open paper trade</button></div>
+<p class="mutedline">For index futures/options, set the multiplier to the applicable contract lot size only after verifying the current exchange contract specifications. This app does not fetch lot sizes.</p>
+</div>
+<div class="card"><div class="row"><h2>Open positions</h2><span class="tag" id="positionsTag">0 open</span></div><div class="tablewrap"><table><thead><tr><th>Instrument</th><th>Side</th><th>Entry</th><th>SL / Target</th><th>Qty</th><th>Action</th></tr></thead><tbody id="openTrades"></tbody></table></div></div>
 </section>
-</main>
-<footer>Educational prototype. Market data is not connected. Options trading can cause rapid losses, including loss of the entire premium. Verify every value independently and paper-trade before risking capital.</footer>
+<section id="journal" class="page">
+<div class="card"><div class="row"><h2>Trade journal</h2><button id="exportCsv">Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Instrument</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th>Status</th></tr></thead><tbody id="history"></tbody></table></div><p class="mutedline" id="emptyJournal">No trades recorded yet.</p></div>
+<div class="card"><h2>Performance summary</h2><div class="grid"><div class="metric"><small>Gross profit</small><b id="grossProfit">₹0.00</b></div><div class="metric"><small>Gross loss</small><b id="grossLoss">₹0.00</b></div><div class="metric"><small>Average win</small><b id="avgWin">—</b></div><div class="metric"><small>Average loss</small><b id="avgLoss">—</b></div></div></div>
+</section>
+<section id="settings" class="page">
+<div class="card"><h2>Paper account settings</h2><label>Starting virtual capital (₹)</label><input id="capitalInput" type="number" min="1000" step="1000" value="100000"><div class="actions"><button class="primary" id="saveCapital">Save capital</button><button class="danger" id="resetAll">Reset all paper data</button></div><p class="mutedline">Reset permanently clears this browser's saved paper trades and settings. Export your journal first if you need a copy.</p></div>
+<div class="card"><h2>Data connection status</h2><p class="notice">V2 is a standalone front-end. No market-data API key, Groww credentials, Telegram token or server is included. This version does not provide live prices, live option chain, FII/DII data, news, automated alerts or backtesting.</p><p class="mutedline">To add genuine live data later, we need a trusted data provider and a secure backend. Never put broker API secrets in this HTML file or share them in chat.</p></div>
+<div class="card"><h2>Risk and usage rules</h2><ul class="mutedline"><li>Paper trading only; no real orders can be placed.</li><li>Use completed candles and note the data timestamp.</li><li>Do not treat the score as a probability of profit.</li><li>Position sizing is approximate and excludes brokerage, taxes, spread and slippage.</li><li>Stop-loss and target are not automatically executed; you must close a paper trade manually.</li><li>Options have additional risks; this spot-index simulator does not calculate option premium P&amp;L.</li></ul></div>
+<div class="card"><h2>Install on Android</h2><ol class="mutedline"><li>Upload the V2 files to your own GitHub repository.</li><li>Enable GitHub Pages from repository Settings → Pages.</li><li>Open the published HTTPS address in Chrome.</li><li>Chrome menu ⋮ → Add to Home screen / Install app.</li></ol></div>
+</section>
+</main><footer>Educational simulation only. Not investment advice. Market data is not connected. Virtual trades are stored in this browser on this device. Clearing browser site data may erase them. Verify all exchange data independently.</footer>
 <script>
-function tab(id,btn){['dash','scan','alerts','guide'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
-function val(id){return Number(document.getElementById(id).value)}
-function analyse(){
- let p=val('price'),e9=val('ema9'),e21=val('ema21'),v=val('vwap'),r=val('rsi');
- if(!p||!e9||!e21||!v||!document.getElementById('rsi').value||r<0||r>100){alert('Please enter valid price, EMA 9, EMA 21, VWAP and RSI values.');return}
- let score=0,why=[];
- if(e9>e21){score+=20;why.push('EMA 9 above EMA 21 (+20)')}else if(e9<e21){score-=20;why.push('EMA 9 below EMA 21 (-20)')}
- if(p>v){score+=20;why.push('Price above VWAP (+20)')}else if(p<v){score-=20;why.push('Price below VWAP (-20)')}
- if(r>=55&&r<=70){score+=10;why.push('RSI supports bullish momentum (+10)')}else if(r<=45&&r>=30){score-=10;why.push('RSI supports bearish momentum (-10)')}else why.push('RSI neutral / stretched (0)')
- let m=Number(document.getElementById('macd').value),vol=Number(document.getElementById('volume').value),oi=Number(document.getElementById('oi').value);
- score+=m*10;score+=vol*10;score+=oi*10;
- why.push('MACD '+(m>0?'bullish':m<0?'bearish':'neutral'));why.push('Volume '+(vol>0?'above average':vol<0?'below average':'unclear'));why.push('OI '+(oi>0?'bullish confirmation':oi<0?'bearish confirmation':'mixed/unavailable'));
- let label=score>=40?'BULLISH WATCH':score<=-40?'BEARISH WATCH':'NO TRADE / WAIT';
- let cls=score>=40?'green':score<=-40?'red':'amber';
- document.getElementById('result').classList.remove('hidden');document.getElementById('signal').textContent=label;document.getElementById('signal').className='signal '+cls;
- document.getElementById('score').textContent=(score>0?'+':'')+score+'/80 directional points';document.getElementById('bar').style.width=Math.min(100,Math.abs(score)/80*100)+'%';document.getElementById('reason').textContent=why.join(' · ');
- document.getElementById('risk').textContent='This is a directional checklist, not an entry signal. Wait for a completed-candle breakout/retest and calculate quantity so total stop-loss risk stays within ₹100–₹200. If uncertain, do not trade.';
+const KEY='aisi_v2_state';
+const defaults={capital:100000,trades:[],lastScan:null};
+let state=loadState();
+const entry=document.getElementById('entry'), stop=document.getElementById('stop'), riskBudget=document.getElementById('riskBudget'), multiplier=document.getElementById('multiplier'), qtyPreview=document.getElementById('qtyPreview'), riskPreview=document.getElementById('riskPreview'), tradeInstrument=document.getElementById('tradeInstrument'), direction=document.getElementById('direction'), tradeNote=document.getElementById('tradeNote'), capitalInput=document.getElementById('capitalInput');
+function loadState(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {...defaults}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function stats(){let closed=state.trades.filter(t=>t.status==='CLOSED'),wins=closed.filter(t=>t.pnl>0),loss=closed.filter(t=>t.pnl<0);return {closed,wins,loss,pnl:closed.reduce((a,t)=>a+t.pnl,0),gp:wins.reduce((a,t)=>a+t.pnl,0),gl:loss.reduce((a,t)=>a+t.pnl,0)}}
+function render(){
+let open=state.trades.filter(t=>t.status==='OPEN'),s=stats(),bal=state.capital+s.pnl;
+document.getElementById('openCount').textContent=open.length;document.getElementById('balance').textContent=money(bal);document.getElementById('closedCount').textContent=s.closed.length;
+document.getElementById('winRate').textContent=s.closed.length?(s.wins.length/s.closed.length*100).toFixed(1)+'%':'—';
+document.getElementById('realized').textContent=money(s.pnl);document.getElementById('todayPnl').textContent=money(s.closed.filter(t=>new Date(t.closedAt).toDateString()===new Date().toDateString()).reduce((a,t)=>a+t.pnl,0));
+document.getElementById('positionsTag').textContent=open.length+' open';
+document.getElementById('openTrades').innerHTML=open.map(t=>`<tr><td>${esc(t.instrument)}</td><td class="${t.side==='LONG'?'green':'red'}">${t.side}</td><td>${t.entry}</td><td>${t.stop} / ${t.target}</td><td>${t.qty}</td><td><button data-close="${t.id}">Close</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No open positions.</td></tr>';
+document.getElementById('history').innerHTML=state.trades.slice().reverse().map(t=>`<tr><td>${new Date(t.openedAt).toLocaleString()}</td><td>${esc(t.instrument)}</td><td>${t.side}</td><td>${t.entry}</td><td>${t.exit??'—'}</td><td>${t.qty}</td><td class="${(t.pnl||0)>=0?'green':'red'}">${t.status==='CLOSED'?money(t.pnl):'—'}</td><td>${t.status}</td></tr>`).join('');
+document.getElementById('emptyJournal').style.display=state.trades.length?'none':'block';
+document.getElementById('grossProfit').textContent=money(s.gp);document.getElementById('grossLoss').textContent=money(s.gl);document.getElementById('avgWin').textContent=s.wins.length?money(s.gp/s.wins.length):'—';document.getElementById('avgLoss').textContent=s.loss.length?money(s.gl/s.loss.length):'—';
+document.getElementById('capitalInput').value=state.capital;
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeTrade(b.dataset.close)));
 }
-async function notifyPermission(){if(!('Notification'in window)){document.getElementById('notifyStatus').textContent='Notifications are not supported by this browser.';return}let p=await Notification.requestPermission();document.getElementById('notifyStatus').textContent='Notification permission: '+p;if(p==='granted')new Notification('AI Stock Intelligence',{body:'Android notifications are enabled for this prototype.'})}
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function analyse(){
+let ids=['price','ema9','ema21','vwap','rsi'],v={};for(let id of ids){v[id]=Number(document.getElementById(id).value);if(document.getElementById(id).value===''||!Number.isFinite(v[id])){alert('Please enter '+id.toUpperCase());return}}
+if(v.rsi<0||v.rsi>100||v.price<=0){alert('Check price and RSI values.');return}
+let score=0,reasons=[];
+function add(cond,points,msg){if(cond){score+=points;reasons.push(msg)}}
+add(v.ema9>v.ema21,20,'EMA 9 is above EMA 21 (bullish trend).');add(v.ema9<v.ema21,-20,'EMA 9 is below EMA 21 (bearish trend).');
+add(v.price>v.vwap,15,'Price is above VWAP.');add(v.price<v.vwap,-15,'Price is below VWAP.');
+add(v.rsi>=55&&v.rsi<=70,15,'RSI supports bullish momentum.');add(v.rsi<=45&&v.rsi>=30,-15,'RSI supports bearish momentum.');
+add(v.rsi>70,-5,'RSI is above 70; momentum may be stretched.');add(v.rsi<30,5,'RSI is below 30; downside may be stretched.');
+score+=Number(document.getElementById('macd').value)*15;score+=Number(document.getElementById('volume').value)*10;score+=Number(document.getElementById('oi').value)*5;
+if(document.getElementById('macd').value==='1')reasons.push('MACD direction is bullish.');if(document.getElementById('macd').value==='-1')reasons.push('MACD direction is bearish.');
+if(document.getElementById('volume').value==='1')reasons.push('Volume is above its 20-period average.');
+if(document.getElementById('oi').value!=='0')reasons.push('Options OI input supports the selected direction.');
+let signal=score>=35?'BULLISH BIAS':score<=-35?'BEARISH BIAS':'NO CLEAR EDGE';
+let cls=score>=35?'green':score<=-35?'red':'amber';
+document.getElementById('signalText').textContent=signal;document.getElementById('signalText').className='signal '+cls;
+document.getElementById('scoreText').textContent=score+' / 80';document.getElementById('scoreBar').style.width=Math.min(100,Math.abs(score)/80*100)+'%';
+document.getElementById('reasonText').textContent=reasons.join(' ')||'No strong directional factors.';
+document.getElementById('riskText').textContent='Score is a rule tally, not a probability or forecast. Instrument: '+document.getElementById('instrument').value+' · '+document.getElementById('timeframe').value+'.';
+document.getElementById('scanResult').style.display='block';
+state.lastScan={instrument:document.getElementById('instrument').value,price:v.price,signal,score};save();
+}
+document.getElementById('analyseBtn').addEventListener('click',analyse);
+document.getElementById('clearScanner').addEventListener('click',()=>{['price','ema9','ema21','vwap','rsi','dataTime'].forEach(x=>document.getElementById(x).value='');document.getElementById('scanResult').style.display='none'});
+document.getElementById('toPaper').addEventListener('click',()=>{let p=document.getElementById('price').value;document.getElementById('tradeInstrument').value=document.getElementById('instrument').value;document.getElementById('entry').value=p;document.getElementById('direction').value=state.lastScan?.signal==='BEARISH BIAS'?'SHORT':'LONG';showTab('paper');previewQty()});
+function previewQty(){let e=Number(entry.value),s=Number(stop.value),r=Number(riskBudget.value),m=Number(multiplier.value),dist=Math.abs(e-s),q=Math.floor(r/(dist*m));qtyPreview.textContent=e>0&&dist>0&&r>0&&m>0&&Number.isFinite(q)&&q>0?q+' units':'Enter valid entry, stop and risk';riskPreview.textContent=q>0?'Estimated max planned risk: '+money(q*dist*m):'Risk sizing estimate, excluding charges and slippage'}
+['entry','stop','riskBudget','multiplier'].forEach(id=>document.getElementById(id).addEventListener('input',previewQty));
+document.getElementById('openTrade').addEventListener('click',()=>{
+let instrument=tradeInstrument.value,side=direction.value,e=Number(entry.value),sl=Number(stop.value),tp=Number(target.value),risk=Number(riskBudget.value),m=Number(multiplier.value);
+if(!(e>0&&sl>0&&tp>0&&risk>0&&m>0)){alert('Enter valid positive entry, stop, target, risk and multiplier.');return}
+if((side==='LONG'&&!(sl<e&&tp>e))||(side==='SHORT'&&!(sl>e&&tp<e))){alert('For LONG: stop < entry < target. For SHORT: target < entry < stop.');return}
+let q=Math.floor(risk/(Math.abs(e-sl)*m));if(q<1){alert('Risk budget is too small for one unit at this stop distance.');return}
+let committed=state.trades.filter(t=>t.status==='OPEN').reduce((a,t)=>a+t.entry*t.qty*t.multiplier,0);
+if(committed+e*q*m>state.capital*10){alert('Position notional exceeds the simulator safety limit (10x starting capital).');return}
+state.trades.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),instrument,side,entry:e,stop:sl,target:tp,qty:q,multiplier:m,note:tradeNote.value,openedAt:new Date().toISOString(),status:'OPEN'});
+tradeNote.value='';save();alert('Paper trade opened. No real order was placed.');
+});
+function closeTrade(id){let t=state.trades.find(x=>x.id===id);if(!t)return;let raw=prompt('Enter simulated exit price for '+t.instrument+' '+t.side+':',String(t.entry));if(raw===null)return;let ex=Number(raw);if(!(ex>0)){alert('Exit price must be positive.');return}t.exit=ex;t.closedAt=new Date().toISOString();t.pnl=(t.side==='LONG'?ex-t.entry:t.entry-ex)*t.qty*t.multiplier;t.status='CLOSED';save()}
+document.getElementById('saveCapital').addEventListener('click',()=>{let n=Number(capitalInput.value);if(!(n>=1000)){alert('Capital must be at least ₹1,000.');return}if(state.trades.length&&!confirm('Changing starting capital changes displayed account balance. Continue?'))return;state.capital=n;save();alert('Starting capital saved.')});
+document.getElementById('resetAll').addEventListener('click',()=>{if(confirm('Delete all paper trades and reset settings? Export your journal first if needed.')){state={...defaults,trades:[]};save();alert('Paper account reset.')}});
+document.getElementById('exportCsv').addEventListener('click',()=>{let rows=[['Opened','Closed','Instrument','Side','Entry','Stop','Target','Exit','Quantity','Multiplier','P&L','Status','Note'],...state.trades.map(t=>[t.openedAt,t.closedAt||'',t.instrument,t.side,t.entry,t.stop,t.target,t.exit??'',t.qty,t.multiplier,t.pnl??'',t.status,t.note||''])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ai-stock-intelligence-v2-journal.csv';a.click();URL.revokeObjectURL(a.href)});
+render();previewQty();
 </script></body></html>
