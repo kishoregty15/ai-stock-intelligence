@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220"><title>AI Stock Intelligence V2</title>
+<link rel="manifest" href="./manifest.json">
 <style>
 :root{--bg:#09111f;--panel:#121e30;--panel2:#0e1929;--line:#26364d;--txt:#edf4ff;--muted:#9aabc2;--green:#28c78d;--red:#ff657d;--amber:#f2bd59;--blue:#75b7ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -95,7 +96,17 @@ const KEY='aisi_v2_state';
 const defaults={capital:100000,trades:[],lastScan:null};
 let state=loadState();
 const entry=document.getElementById('entry'), stop=document.getElementById('stop'), riskBudget=document.getElementById('riskBudget'), multiplier=document.getElementById('multiplier'), qtyPreview=document.getElementById('qtyPreview'), riskPreview=document.getElementById('riskPreview'), tradeInstrument=document.getElementById('tradeInstrument'), direction=document.getElementById('direction'), tradeNote=document.getElementById('tradeNote'), capitalInput=document.getElementById('capitalInput');
-function loadState(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {...defaults}}}
+function loadState(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+const validTrades=Array.isArray(saved.trades)?saved.trades.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&[t.entry,t.stop,t.target,t.qty,t.multiplier].every(Number.isFinite)&&['OPEN','CLOSED'].includes(t.status)):[];
+return {
+capital:Number.isFinite(saved.capital)&&saved.capital>=1000?saved.capital:defaults.capital,
+trades:validTrades,
+lastScan:saved.lastScan&&typeof saved.lastScan==='object'?saved.lastScan:null
+};
+}catch(e){return {...defaults,trades:[]}}
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -140,11 +151,11 @@ state.lastScan={instrument:document.getElementById('instrument').value,price:v.p
 document.getElementById('analyseBtn').addEventListener('click',analyse);
 document.getElementById('clearScanner').addEventListener('click',()=>{['price','ema9','ema21','vwap','rsi','dataTime'].forEach(x=>document.getElementById(x).value='');document.getElementById('scanResult').style.display='none'});
 document.getElementById('toPaper').addEventListener('click',()=>{let p=document.getElementById('price').value;document.getElementById('tradeInstrument').value=document.getElementById('instrument').value;document.getElementById('entry').value=p;document.getElementById('direction').value=state.lastScan?.signal==='BEARISH BIAS'?'SHORT':'LONG';showTab('paper');previewQty()});
-function previewQty(){let e=Number(entry.value),s=Number(stop.value),r=Number(riskBudget.value),m=Number(multiplier.value),dist=Math.abs(e-s),q=Math.floor(r/(dist*m));qtyPreview.textContent=e>0&&dist>0&&r>0&&m>0&&Number.isFinite(q)&&q>0?q+' units':'Enter valid entry, stop and risk';riskPreview.textContent=q>0?'Estimated max planned risk: '+money(q*dist*m):'Risk sizing estimate, excluding charges and slippage'}
+function previewQty(){let e=Number(entry.value),s=Number(stop.value),r=Number(riskBudget.value),m=Number(multiplier.value),dist=Math.abs(e-s),q=Math.floor(r/(dist*m));let plannedRisk=q*dist*m;qtyPreview.textContent=Number.isFinite(e)&&Number.isFinite(s)&&Number.isFinite(r)&&Number.isFinite(m)&&e>0&&dist>0&&r>0&&m>0&&Number.isFinite(q)&&q>0?q+' units':'Enter valid entry, stop and risk';riskPreview.textContent=q>0&&Number.isFinite(plannedRisk)?'Estimated max planned risk: '+money(plannedRisk):'Risk sizing estimate, excluding charges and slippage'}
 ['entry','stop','riskBudget','multiplier'].forEach(id=>document.getElementById(id).addEventListener('input',previewQty));
 document.getElementById('openTrade').addEventListener('click',()=>{
 let instrument=tradeInstrument.value,side=direction.value,e=Number(entry.value),sl=Number(stop.value),tp=Number(target.value),risk=Number(riskBudget.value),m=Number(multiplier.value);
-if(!(e>0&&sl>0&&tp>0&&risk>0&&m>0)){alert('Enter valid positive entry, stop, target, risk and multiplier.');return}
+if(![e,sl,tp,risk,m].every(Number.isFinite)||!(e>0&&sl>0&&tp>0&&risk>0&&m>0)){alert('Enter valid positive entry, stop, target, risk and multiplier.');return}
 if((side==='LONG'&&!(sl<e&&tp>e))||(side==='SHORT'&&!(sl>e&&tp<e))){alert('For LONG: stop < entry < target. For SHORT: target < entry < stop.');return}
 let q=Math.floor(risk/(Math.abs(e-sl)*m));if(q<1){alert('Risk budget is too small for one unit at this stop distance.');return}
 let committed=state.trades.filter(t=>t.status==='OPEN').reduce((a,t)=>a+t.entry*t.qty*t.multiplier,0);
@@ -152,9 +163,11 @@ if(committed+e*q*m>state.capital*10){alert('Position notional exceeds the simula
 state.trades.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),instrument,side,entry:e,stop:sl,target:tp,qty:q,multiplier:m,note:tradeNote.value,openedAt:new Date().toISOString(),status:'OPEN'});
 tradeNote.value='';save();alert('Paper trade opened. No real order was placed.');
 });
-function closeTrade(id){let t=state.trades.find(x=>x.id===id);if(!t)return;let raw=prompt('Enter simulated exit price for '+t.instrument+' '+t.side+':',String(t.entry));if(raw===null)return;let ex=Number(raw);if(!(ex>0)){alert('Exit price must be positive.');return}t.exit=ex;t.closedAt=new Date().toISOString();t.pnl=(t.side==='LONG'?ex-t.entry:t.entry-ex)*t.qty*t.multiplier;t.status='CLOSED';save()}
-document.getElementById('saveCapital').addEventListener('click',()=>{let n=Number(capitalInput.value);if(!(n>=1000)){alert('Capital must be at least ₹1,000.');return}if(state.trades.length&&!confirm('Changing starting capital changes displayed account balance. Continue?'))return;state.capital=n;save();alert('Starting capital saved.')});
+function closeTrade(id){let t=state.trades.find(x=>x.id===id);if(!t)return;let raw=prompt('Enter simulated exit price for '+t.instrument+' '+t.side+':',String(t.entry));if(raw===null)return;let ex=Number(raw);if(!Number.isFinite(ex)||!(ex>0)){alert('Exit price must be positive.');return}t.exit=ex;t.closedAt=new Date().toISOString();t.pnl=(t.side==='LONG'?ex-t.entry:t.entry-ex)*t.qty*t.multiplier;t.status='CLOSED';save()}
+document.getElementById('saveCapital').addEventListener('click',()=>{let n=Number(capitalInput.value);if(!Number.isFinite(n)||!(n>=1000)){alert('Capital must be at least ₹1,000.');return}if(state.trades.length&&!confirm('Changing starting capital changes displayed account balance. Continue?'))return;state.capital=n;save();alert('Starting capital saved.')});
 document.getElementById('resetAll').addEventListener('click',()=>{if(confirm('Delete all paper trades and reset settings? Export your journal first if needed.')){state={...defaults,trades:[]};save();alert('Paper account reset.')}});
-document.getElementById('exportCsv').addEventListener('click',()=>{let rows=[['Opened','Closed','Instrument','Side','Entry','Stop','Target','Exit','Quantity','Multiplier','P&L','Status','Note'],...state.trades.map(t=>[t.openedAt,t.closedAt||'',t.instrument,t.side,t.entry,t.stop,t.target,t.exit??'',t.qty,t.multiplier,t.pnl??'',t.status,t.note||''])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ai-stock-intelligence-v2-journal.csv';a.click();URL.revokeObjectURL(a.href)});
+function csvCell(value){let text=String(value??'');if(/^[\t\r\n ]*[=+\-@]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+document.getElementById('exportCsv').addEventListener('click',()=>{let rows=[['Opened','Closed','Instrument','Side','Entry','Stop','Target','Exit','Quantity','Multiplier','P&L','Status','Note'],...state.trades.map(t=>[t.openedAt,t.closedAt||'',t.instrument,t.side,t.entry,t.stop,t.target,t.exit??'',t.qty,t.multiplier,t.pnl??'',t.status,t.note||''])];let csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ai-stock-intelligence-v2-journal.csv';a.click();URL.revokeObjectURL(a.href)});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();previewQty();
 </script></body></html>
