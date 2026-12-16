@@ -1,7 +1,7 @@
-AI STOCK INTELLIGENCE V1 - ANDROID PROTOTYPE
+AI STOCK INTELLIGENCE V2 - ANDROID PROTOTYPE
 
 This is a static, educational prototype. It does NOT connect to Groww or live NSE data.
-It does NOT place trades. The scanner only evaluates manually entered values.
+It does NOT place trades. The scanner evaluates manually entered values, and trades are paper trades only.
 
 ANDROID INSTALL:
 1. Host all files on a trusted HTTPS static host.
